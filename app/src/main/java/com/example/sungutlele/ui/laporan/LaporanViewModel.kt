@@ -25,22 +25,22 @@ class LaporanViewModel : ViewModel() {
     val uiState: StateFlow<LaporanUiState> = _uiState.asStateFlow()
 
     init {
-        loadSimpleReport()
+        loadSimpleReport("monthly")
     }
 
-    fun loadSimpleReport() {
+    fun loadSimpleReport(period: String = "monthly", startDate: String? = null, endDate: String? = null) {
         _uiState.value = LaporanUiState.Loading
         viewModelScope.launch {
-            repository.getSimpleReport()
+            repository.getSimpleReport(period, startDate, endDate)
                 .onSuccess { _uiState.value = LaporanUiState.SimpleLoaded(it) }
                 .onFailure { _uiState.value = LaporanUiState.Error(it.message ?: "Gagal memuat laporan.") }
         }
     }
 
-    fun loadDetailReport() {
+    fun loadDetailReport(period: String = "monthly", startDate: String? = null, endDate: String? = null) {
         _uiState.value = LaporanUiState.Loading
         viewModelScope.launch {
-            repository.getDetailReport()
+            repository.getDetailReport(period, startDate, endDate)
                 .onSuccess { _uiState.value = LaporanUiState.DetailLoaded(it) }
                 .onFailure { _uiState.value = LaporanUiState.Error(it.message ?: "Gagal memuat laporan.") }
         }

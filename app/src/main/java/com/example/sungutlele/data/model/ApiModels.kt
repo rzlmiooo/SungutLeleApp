@@ -45,13 +45,10 @@ data class DetailReportData(
 
 /** A single transaction entry in the detail report */
 data class TransactionItem(
-    val description: String,
-    val transaction_type: String,
-    val category: String,
-    val quantity: Int,
-    val unit: String,
-    val amount: Long,
     val date: String,
+    val description: String,
+    val input: Long,
+    val output: Long,
 )
 
 /** User preferences from GET/PUT /preferences/ */

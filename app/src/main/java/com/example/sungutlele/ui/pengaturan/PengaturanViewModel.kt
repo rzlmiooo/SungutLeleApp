@@ -78,4 +78,19 @@ class PengaturanViewModel : ViewModel() {
                 }
         }
     }
+
+    fun clearAllData() {
+        _uiState.value = PengaturanUiState.Loading
+        viewModelScope.launch {
+            repository.clearAllTransactions()
+                .onSuccess {
+                    _uiState.value = PengaturanUiState.Saved("Semua data transaksi berhasil dihapus.")
+                }
+                .onFailure {
+                    _uiState.value = PengaturanUiState.Error(
+                        it.message ?: "Gagal menghapus data transaksi.",
+                    )
+                }
+        }
+    }
 }

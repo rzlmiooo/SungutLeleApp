@@ -10,6 +10,7 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.PUT
 import retrofit2.http.POST
+import retrofit2.http.Query
 
 interface ApiService {
 
@@ -21,13 +22,24 @@ interface ApiService {
     @POST("transactions/confirm")
     suspend fun confirmTransaction(@Body transaction: TransactionData): ApiResponse<Any>
 
+    @retrofit2.http.DELETE("transactions/clear-all")
+    suspend fun clearAllTransactions(): ApiResponse<Any>
+
     // UC2 — Laporan
 
     @GET("reports/simple")
-    suspend fun getSimpleReport(): ApiResponse<SimpleReportData>
+    suspend fun getSimpleReport(
+        @Query("period") period: String? = null,
+        @Query("start_date") startDate: String? = null,
+        @Query("end_date") endDate: String? = null
+    ): ApiResponse<SimpleReportData>
 
     @GET("reports/detail")
-    suspend fun getDetailReport(): ApiResponse<DetailReportData>
+    suspend fun getDetailReport(
+        @Query("period") period: String? = null,
+        @Query("start_date") startDate: String? = null,
+        @Query("end_date") endDate: String? = null
+    ): ApiResponse<DetailReportData>
 
     // UC3 — Pengaturan
 

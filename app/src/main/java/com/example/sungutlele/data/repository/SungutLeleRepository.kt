@@ -36,8 +36,21 @@ class SungutLeleRepository {
         }
     }
 
-    suspend fun getSimpleReport(): Result<SimpleReportData> = apiCall {
-        val response = api.getSimpleReport()
+    suspend fun clearAllTransactions(): Result<Unit> = apiCall {
+        val response = api.clearAllTransactions()
+        if (response.success) {
+            Result.success(Unit)
+        } else {
+            Result.failure(Exception(response.message ?: "Gagal menghapus data transaksi."))
+        }
+    }
+
+    suspend fun getSimpleReport(
+        period: String? = null,
+        startDate: String? = null,
+        endDate: String? = null
+    ): Result<SimpleReportData> = apiCall {
+        val response = api.getSimpleReport(period, startDate, endDate)
         if (response.success && response.data != null) {
             Result.success(response.data)
         } else {
@@ -45,8 +58,12 @@ class SungutLeleRepository {
         }
     }
 
-    suspend fun getDetailReport(): Result<DetailReportData> = apiCall {
-        val response = api.getDetailReport()
+    suspend fun getDetailReport(
+        period: String? = null,
+        startDate: String? = null,
+        endDate: String? = null
+    ): Result<DetailReportData> = apiCall {
+        val response = api.getDetailReport(period, startDate, endDate)
         if (response.success && response.data != null) {
             Result.success(response.data)
         } else {

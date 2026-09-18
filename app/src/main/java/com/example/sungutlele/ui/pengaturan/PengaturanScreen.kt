@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -110,6 +111,51 @@ fun PengaturanScreen(
                 // App info — read only
                 SectionTitle("Aplikasi")
                 SettingsRow(title = "Versi", value = "1.0")
+
+                HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
+
+                // Hapus Data
+                SectionTitle("Hapus Data")
+
+                var showDeleteDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+
+                Button(
+                    onClick = { showDeleteDialog = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = androidx.compose.ui.graphics.Color(0xFFD32F2F), // Strong red
+                        contentColor = androidx.compose.ui.graphics.Color.White
+                    )
+                ) {
+                    Text("Hapus Semua Data Transaksi", style = MaterialTheme.typography.labelLarge)
+                }
+
+                if (showDeleteDialog) {
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { showDeleteDialog = false },
+                        title = { Text("Konfirmasi Hapus Data") },
+                        text = { Text("Apakah Anda yakin ingin menghapus SEMUA data transaksi? Data yang sudah dihapus tidak dapat dikembalikan.") },
+                        confirmButton = {
+                            androidx.compose.material3.TextButton(
+                                onClick = {
+                                    showDeleteDialog = false
+                                    viewModel.clearAllData()
+                                }
+                            ) {
+                                Text("Hapus", color = MaterialTheme.colorScheme.error)
+                            }
+                        },
+                        dismissButton = {
+                            androidx.compose.material3.TextButton(
+                                onClick = { showDeleteDialog = false }
+                            ) {
+                                Text("Batal")
+                            }
+                        }
+                    )
+                }
             }
         }
     }
