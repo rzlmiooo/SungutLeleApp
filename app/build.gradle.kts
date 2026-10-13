@@ -3,6 +3,15 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+import java.util.Properties
+
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localProperties.load(localPropertiesFile.inputStream())
+}
+val accessToken = localProperties.getProperty("ACCESS_TOKEN", "\"\"")
+
 android {
     namespace = "com.example.sungutlele"
     compileSdk {
@@ -17,6 +26,11 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "ACCESS_TOKEN", accessToken)
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {

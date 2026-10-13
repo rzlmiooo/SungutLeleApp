@@ -41,9 +41,11 @@ fun PengaturanScreen(
         when (uiState) {
             is PengaturanUiState.Saved -> {
                 Toast.makeText(context, (uiState as PengaturanUiState.Saved).message, Toast.LENGTH_SHORT).show()
+                viewModel.consumeMessage()
             }
             is PengaturanUiState.Error -> {
                 Toast.makeText(context, (uiState as PengaturanUiState.Error).message, Toast.LENGTH_LONG).show()
+                viewModel.consumeMessage()
             }
             else -> {}
         }
@@ -65,7 +67,7 @@ fun PengaturanScreen(
 
         when (uiState) {
             is PengaturanUiState.Loading -> {
-                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxWidth().fillMaxHeight(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
             }

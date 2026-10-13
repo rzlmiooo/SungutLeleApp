@@ -11,8 +11,12 @@ import retrofit2.http.GET
 import retrofit2.http.PUT
 import retrofit2.http.POST
 import retrofit2.http.Query
+import retrofit2.Response
 
 interface ApiService {
+
+    @GET("/health")
+    suspend fun healthCheck(): Response<Unit>
 
     // UC1 — Catat Transaksi
 

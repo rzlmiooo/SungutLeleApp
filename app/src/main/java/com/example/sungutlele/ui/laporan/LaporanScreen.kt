@@ -29,10 +29,8 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import java.text.SimpleDateFormat
+import java.util.Calendar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -92,8 +90,16 @@ fun LaporanScreen(
     // Load data when mode, period, or custom dates change
     LaunchedEffect(selectedModeIndex, selectedPeriod, customStartDate, customEndDate) {
         val periodParam = selectedPeriod.name.lowercase()
-        val startDateStr = if (selectedPeriod == ReportPeriod.CUSTOM) customStartDate?.let { Instant.ofEpochMilli(it).atZone(ZoneId.of("UTC")).toLocalDate().toString() } else null
-        val endDateStr = if (selectedPeriod == ReportPeriod.CUSTOM) customEndDate?.let { Instant.ofEpochMilli(it).atZone(ZoneId.of("UTC")).toLocalDate().toString() } else null
+        val startDateStr = if (selectedPeriod == ReportPeriod.CUSTOM) customStartDate?.let { 
+            val format = SimpleDateFormat("yyyy-MM-dd", Locale.forLanguageTag("id-ID"))
+            val cal = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = it }
+            format.format(cal.time)
+        } else null
+        val endDateStr = if (selectedPeriod == ReportPeriod.CUSTOM) customEndDate?.let { 
+            val format = SimpleDateFormat("yyyy-MM-dd", Locale.forLanguageTag("id-ID"))
+            val cal = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = it }
+            format.format(cal.time)
+        } else null
         
         // Don't load if custom is selected but dates are not fully chosen
         if (selectedPeriod == ReportPeriod.CUSTOM && (customStartDate == null || customEndDate == null)) {
@@ -134,7 +140,7 @@ fun LaporanScreen(
                     },
                     enabled = dateRangePickerState.selectedEndDateMillis != null
                 ) {
-                    Text("OK")
+                    Text("OK", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -146,12 +152,39 @@ fun LaporanScreen(
                         }
                     }
                 ) {
-                    Text("Batal")
+                    Text("BATAL", fontWeight = FontWeight.Bold)
                 }
             }
         ) {
+            val formatter = remember { SimpleDateFormat("d MMM yyyy", Locale.forLanguageTag("id-ID")) }
+            val startText = dateRangePickerState.selectedStartDateMillis?.let {
+                val cal = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = it }
+                formatter.format(cal.time)
+            } ?: "Mulai"
+            val endText = dateRangePickerState.selectedEndDateMillis?.let {
+                val cal = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = it }
+                formatter.format(cal.time)
+            } ?: "Selesai"
+
             DateRangePicker(
                 state = dateRangePickerState,
+                title = {
+                    Text(
+                        text = "Pilih Rentang Waktu",
+                        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                headline = {
+                    Text(
+                        text = "$startText — $endText",
+                        modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                },
+                showModeToggle = false,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -400,22 +433,41 @@ private fun formatRupiah(amount: Long): String {
 }
 
 private fun getPeriodLabelString(period: ReportPeriod, startDate: Long?, endDate: Long?): String {
-    val formatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.forLanguageTag("id-ID"))
-    val now = LocalDate.now()
+    val locale = Locale.forLanguageTag("id-ID")
+    val cal = Calendar.getInstance(locale)
+    
     return when (period) {
-        ReportPeriod.DAILY -> now.format(DateTimeFormatter.ofPattern("EEEE, d MMM yyyy", Locale.forLanguageTag("id-ID")))
-        ReportPeriod.WEEKLY -> {
-            val startOfWeek = now.minusDays(now.dayOfWeek.value.toLong() - 1)
-            val endOfWeek = startOfWeek.plusDays(6)
-            "${startOfWeek.format(formatter)} - ${endOfWeek.format(formatter)}"
+        ReportPeriod.DAILY -> {
+            val format = SimpleDateFormat("EEEE, d MMM yyyy", locale)
+            format.format(cal.time)
         }
-        ReportPeriod.MONTHLY -> now.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("id-ID")))
-        ReportPeriod.YEARLY -> now.format(DateTimeFormatter.ofPattern("yyyy", Locale.forLanguageTag("id-ID")))
+        ReportPeriod.WEEKLY -> {
+            val format = SimpleDateFormat("d MMM yyyy", locale)
+            
+            // Set to beginning of week (Monday)
+            cal.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+            val startOfWeek = format.format(cal.time)
+            
+            // Set to end of week (Sunday)
+            cal.add(Calendar.DAY_OF_WEEK, 6)
+            val endOfWeek = format.format(cal.time)
+            
+            "$startOfWeek - $endOfWeek"
+        }
+        ReportPeriod.MONTHLY -> {
+            val format = SimpleDateFormat("MMMM yyyy", locale)
+            format.format(cal.time)
+        }
+        ReportPeriod.YEARLY -> {
+            val format = SimpleDateFormat("yyyy", locale)
+            format.format(cal.time)
+        }
         ReportPeriod.CUSTOM -> {
             if (startDate != null && endDate != null) {
-                val start = Instant.ofEpochMilli(startDate).atZone(ZoneId.of("UTC")).toLocalDate()
-                val end = Instant.ofEpochMilli(endDate).atZone(ZoneId.of("UTC")).toLocalDate()
-                "${start.format(formatter)} - ${end.format(formatter)}"
+                val format = SimpleDateFormat("d MMM yyyy", locale)
+                val startCal = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = startDate }
+                val endCal = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = endDate }
+                "${format.format(startCal.time)} - ${format.format(endCal.time)}"
             } else {
                 "Pilih Tanggal"
             }

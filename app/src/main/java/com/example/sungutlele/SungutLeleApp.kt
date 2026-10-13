@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.LaunchedEffect
+import com.example.sungutlele.data.repository.SungutLeleRepository
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,6 +52,14 @@ private enum class Tab {
 fun SungutLeleApp() {
     // Default to Catat (UC1) — the primary action
     var currentTab by rememberSaveable { mutableStateOf(Tab.CATAT) }
+    
+    // Warm up the serverless backend on app start
+    LaunchedEffect(Unit) {
+        val repo = SungutLeleRepository()
+        // Calling a lightweight endpoint to wake up the server instance
+        // We don't need to handle the result, just let it fire and forget
+        repo.healthCheck()
+    }
 
     Scaffold(
         bottomBar = {

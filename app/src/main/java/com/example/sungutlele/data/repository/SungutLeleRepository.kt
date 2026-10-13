@@ -18,6 +18,14 @@ class SungutLeleRepository {
 
     private val api = RetrofitClient.apiService
 
+    suspend fun healthCheck() {
+        try {
+            api.healthCheck()
+        } catch (e: Exception) {
+            // Ignore error since this is just a warm-up ping
+        }
+    }
+
     suspend fun extractTransaction(text: String): Result<TransactionData> = apiCall {
         val response = api.extractTransaction(ExtractRequest(text))
         if (response.success && response.data != null) {

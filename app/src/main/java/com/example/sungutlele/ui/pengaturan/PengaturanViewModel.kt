@@ -93,4 +93,15 @@ class PengaturanViewModel : ViewModel() {
                 }
         }
     }
+
+    fun consumeMessage() {
+        // Reset state back to Loaded after showing toast to avoid recurring toasts
+        if (_uiState.value is PengaturanUiState.Saved || _uiState.value is PengaturanUiState.Error) {
+            val prefs = PreferencesData(
+                user_name = _userName.value.ifBlank { null },
+                farm_name = _farmName.value.ifBlank { null },
+            )
+            _uiState.value = PengaturanUiState.Loaded(prefs)
+        }
+    }
 }
